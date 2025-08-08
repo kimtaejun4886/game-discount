@@ -1,0 +1,322 @@
+
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>게임 할인 정보 - 추천 목록 + 다크 테마</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Orbitron&display=swap');
+  body {
+    background-color: #121212;
+    color: #e0e0e0;
+    font-family: 'Orbitron', sans-serif;
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 20px;
+  }
+  h1 {
+    text-align: center;
+    color: #00ffea;
+    text-shadow: 0 0 8px #00ffea;
+    margin-bottom: 15px;
+  }
+  #recommend {
+    background: #222;
+    border-radius: 10px;
+    padding: 15px 20px;
+    box-shadow: 0 0 15px #00ffea44;
+    margin-bottom: 30px;
+  }
+  #recommend h2 {
+    color: #00ffe0;
+    margin-top: 0;
+    margin-bottom: 12px;
+  }
+  #search-box, #sort-order {
+    padding: 10px;
+    border-radius: 8px;
+    border: none;
+    font-size: 1em;
+    outline: none;
+    box-shadow: 0 0 10px #00ffea55;
+    background-color: #222;
+    color: #eee;
+    margin: 0 8px 15px 8px;
+    min-width: 150px;
+  }
+  #refresh-btn {
+    background: transparent;
+    border: 2px solid #00ffea;
+    color: #00ffea;
+    padding: 10px 20px;
+    cursor: pointer;
+    font-weight: bold;
+    font-size: 1em;
+    border-radius: 8px;
+    box-shadow: 0 0 6px #00ffea55;
+    transition: all 0.3s ease;
+  }
+  #refresh-btn:hover {
+    background-color: #00ffea22;
+    box-shadow: 0 0 12px #00ffea;
+    color: #00fff0;
+  }
+  #buttons {
+    text-align: center;
+    margin-bottom: 30px;
+  }
+  button.tab-btn {
+    background: transparent;
+    border: 2px solid #00ffea;
+    color: #00ffea;
+    padding: 12px 20px;
+    margin: 0 8px;
+    cursor: pointer;
+    font-weight: bold;
+    font-size: 1.05em;
+    border-radius: 8px;
+    transition: all 0.3s ease;
+    box-shadow: 0 0 6px #00ffea55;
+  }
+  button.tab-btn:hover {
+    background-color: #00ffea22;
+    box-shadow: 0 0 12px #00ffea;
+    color: #00fff0;
+  }
+  button.tab-btn.active {
+    background-color: #00ffea;
+    color: #121212;
+    box-shadow: 0 0 20px #00ffea;
+  }
+  .content {
+    display: none;
+  }
+  .content.active {
+    display: block;
+  }
+  .item {
+    background-color: #1e1e1e;
+    border-radius: 10px;
+    padding: 15px 20px;
+    margin-bottom: 15px;
+    box-shadow: 0 0 12px #00ffea33;
+    transition: box-shadow 0.3s ease;
+    cursor: pointer;
+  }
+  .item:hover {
+    box-shadow: 0 0 24px #00ffeaaa;
+  }
+  .item a {
+    color: #00ffe1;
+    font-weight: 700;
+    text-decoration: none;
+    font-size: 1.15em;
+    user-select: text;
+  }
+  .item a:hover {
+    text-decoration: underline;
+  }
+  .item small {
+    display: block;
+    margin-top: 6px;
+    color: #a0f0e0;
+    font-style: italic;
+    user-select: text;
+  }
+  /* 모달 스타일 */
+  #modal {
+    display: none;
+    position: fixed;
+    top: 0; left: 0; width: 100%; height: 100%;
+    background: rgba(0,0,0,0.8);
+    align-items: center;
+    justify-content: center;
+    z-index: 9999;
+  }
+  #modal-content {
+    background: #222;
+    padding: 20px;
+    border-radius: 10px;
+    max-width: 400px;
+    color: #eee;
+    box-shadow: 0 0 20px #00ffea;
+  }
+  #modal-content h2 {
+    margin-top: 0;
+  }
+  #modal-close-btn {
+    margin-top: 15px;
+    padding: 8px 15px;
+    border: none;
+    border-radius: 6px;
+    background: #00ffea;
+    color: #121212;
+    cursor: pointer;
+    font-weight: bold;
+    transition: background 0.3s ease;
+  }
+  #modal-close-btn:hover {
+    background: #00ccc4;
+  }
+
+  /* 스크롤바 꾸미기 */
+  ::-webkit-scrollbar {
+    width: 10px;
+  }
+  ::-webkit-scrollbar-track {
+    background: #121212;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: #00ffeaaa;
+    border-radius: 5px;
+  }
+</style>
+</head>
+<body>
+
+<h1>게임 할인 정보 - 추천 목록 + 다크 테마</h1>
+
+<div id="recommend">
+  <h2>추천 게임 Top 5 (할인율 높은 순)</h2>
+  <div class="item" data-discount="90"><a href="https://store.steampowered.com/app/289070/Sid_Meiers_Civilization_VI/?snr=1_7_7_2300_150_1" target="_blank">Sid Meier’s Civilization® VI</a><small>할인: 90%</small></div><div class="item" data-discount="80"><a href="https://store.steampowered.com/sub/124923/?snr=1_7_7_2300_150_1" target="_blank">The Witcher 3: Wild Hunt - Complete Edition</a><small>할인: 80%</small></div><div class="item" data-discount="80"><a href="https://store.steampowered.com/app/292030/The_Witcher_3_Wild_Hunt/?snr=1_7_7_2300_150_1" target="_blank">The Witcher 3: Wild Hunt</a><small>할인: 80%</small></div><div class="item" data-discount="80"><a href="https://store.steampowered.com/app/728880/Overcooked_2/?snr=1_7_7_2300_150_1" target="_blank">Overcooked! 2</a><small>할인: 80%</small></div><div class="item" data-discount="80"><a href="https://store.steampowered.com/app/1025960/BURIED_STARS/?snr=1_7_7_2300_150_1" target="_blank">BURIED STARS</a><small>할인: 80%</small></div>
+</div>
+
+<div id="controls">
+  <input type="text" id="search-box" placeholder="게임명 검색..." onkeyup="filterItems()" />
+  <select id="sort-order" onchange="sortItems()">
+    <option value="desc" selected>할인율 높은 순</option>
+    <option value="asc">할인율 낮은 순</option>
+    <option value="none">정렬 안함</option>
+  </select>
+  <button id="refresh-btn" onclick="refreshPage()">새로고침</button>
+</div>
+
+<div id="buttons">
+  <button class="tab-btn active" onclick="showContent('steam', this)">스팀</button>
+  <button class="tab-btn" onclick="showContent('epic', this)">에픽게임즈</button>
+  <button class="tab-btn" onclick="showContent('origin', this)">오리진</button>
+  <button class="tab-btn" onclick="showContent('gog', this)">GOG</button>
+  <button class="tab-btn" onclick="showContent('itch', this)">Itch.io</button>
+</div>
+
+<div id="steam" class="content active">
+<div class="item" data-discount="65"><a href="https://store.steampowered.com/app/1091500/Cyberpunk_2077/?snr=1_7_7_2300_150_1" target="_blank">Cyberpunk 2077</a><small>할인: 65%</small></div><div class="item" data-discount="53"><a href="https://store.steampowered.com/bundle/32470/Cyberpunk_2077_Ultimate_Edition/?snr=1_7_7_2300_150_1" target="_blank">Cyberpunk 2077: Ultimate Edition</a><small>할인: 53%</small></div><div class="item" data-discount="20"><a href="https://store.steampowered.com/app/1154030/Titan_Quest_II/?snr=1_7_7_2300_150_1" target="_blank">Titan Quest II</a><small>할인: 20%</small></div><div class="item" data-discount="30"><a href="https://store.steampowered.com/app/2138330/Cyberpunk_2077_Phantom_Liberty/?snr=1_7_7_2300_150_1" target="_blank">Cyberpunk 2077: Phantom Liberty</a><small>할인: 30%</small></div><div class="item" data-discount="50"><a href="https://store.steampowered.com/app/252490/Rust/?snr=1_7_7_2300_150_1" target="_blank">Rust</a><small>할인: 50%</small></div><div class="item" data-discount="60"><a href="https://store.steampowered.com/app/381210/Dead_by_Daylight/?snr=1_7_7_2300_150_1" target="_blank">Dead by Daylight</a><small>할인: 60%</small></div><div class="item" data-discount="55"><a href="https://store.steampowered.com/app/2344520/Diablo_IV/?snr=1_7_7_2300_150_1" target="_blank">Diablo® IV</a><small>할인: 55%</small></div><div class="item" data-discount="70"><a href="https://store.steampowered.com/app/394360/Hearts_of_Iron_IV/?snr=1_7_7_2300_150_1" target="_blank">Hearts of Iron IV</a><small>할인: 70%</small></div><div class="item" data-discount="25"><a href="https://store.steampowered.com/app/1623730/Palworld/?snr=1_7_7_2300_150_1" target="_blank">Palworld</a><small>할인: 25%</small></div><div class="item" data-discount="10"><a href="https://store.steampowered.com/app/1864000/Artis_Impact/?snr=1_7_7_2300_150_1" target="_blank">Artis Impact</a><small>할인: 10%</small></div><div class="item" data-discount="70"><a href="https://store.steampowered.com/app/529340/Victoria_3/?snr=1_7_7_2300_150_1" target="_blank">Victoria 3</a><small>할인: 70%</small></div><div class="item" data-discount="30"><a href="https://store.steampowered.com/app/413150/Stardew_Valley/?snr=1_7_7_2300_150_1" target="_blank">Stardew Valley</a><small>할인: 30%</small></div><div class="item" data-discount="25"><a href="https://store.steampowered.com/app/2384580/DYNASTY_WARRIORS_ORIGINS/?snr=1_7_7_2300_150_1" target="_blank">DYNASTY WARRIORS: ORIGINS</a><small>할인: 25%</small></div><div class="item" data-discount="80"><a href="https://store.steampowered.com/sub/124923/?snr=1_7_7_2300_150_1" target="_blank">The Witcher 3: Wild Hunt - Complete Edition</a><small>할인: 80%</small></div><div class="item" data-discount="65"><a href="https://store.steampowered.com/app/524220/NieRAutomata/?snr=1_7_7_2300_150_1" target="_blank">NieR:Automata™</a><small>할인: 65%</small></div><div class="item" data-discount="20"><a href="https://store.steampowered.com/bundle/56741/Fatestay_night__Fatehollow_ataraxia_BUNDLE/?snr=1_7_7_2300_150_1" target="_blank">Fate/stay night + Fate/hollow ataraxia BUNDLE</a><small>할인: 20%</small></div><div class="item" data-discount="70"><a href="https://store.steampowered.com/app/1426210/It_Takes_Two/?snr=1_7_7_2300_150_1" target="_blank">It Takes Two</a><small>할인: 70%</small></div><div class="item" data-discount="80"><a href="https://store.steampowered.com/app/292030/The_Witcher_3_Wild_Hunt/?snr=1_7_7_2300_150_1" target="_blank">The Witcher 3: Wild Hunt</a><small>할인: 80%</small></div><div class="item" data-discount="10"><a href="https://store.steampowered.com/app/2396990/Fatehollow_ataraxia_REMASTERED/?snr=1_7_7_2300_150_1" target="_blank">Fate/hollow ataraxia REMASTERED</a><small>할인: 10%</small></div><div class="item" data-discount="50"><a href="https://store.steampowered.com/app/1290000/PowerWash_Simulator/?snr=1_7_7_2300_150_1" target="_blank">PowerWash Simulator</a><small>할인: 50%</small></div><div class="item" data-discount="67"><a href="https://store.steampowered.com/sub/1150220/?snr=1_7_7_2300_150_1" target="_blank">Dying Light 2: Stay Human Digital Extras Edition</a><small>할인: 67%</small></div><div class="item" data-discount="90"><a href="https://store.steampowered.com/app/289070/Sid_Meiers_Civilization_VI/?snr=1_7_7_2300_150_1" target="_blank">Sid Meier’s Civilization® VI</a><small>할인: 90%</small></div><div class="item" data-discount="70"><a href="https://store.steampowered.com/app/548430/Deep_Rock_Galactic/?snr=1_7_7_2300_150_1" target="_blank">Deep Rock Galactic</a><small>할인: 70%</small></div><div class="item" data-discount="50"><a href="https://store.steampowered.com/app/1850570/DEATH_STRANDING_DIRECTORS_CUT/?snr=1_7_7_2300_150_1" target="_blank">DEATH STRANDING DIRECTOR'S CUT</a><small>할인: 50%</small></div><div class="item" data-discount="38"><a href="https://store.steampowered.com/bundle/57789/Chained_Echoes_Complete_Edition/?snr=1_7_7_2300_150_1" target="_blank">Chained Echoes Complete Edition</a><small>할인: 38%</small></div><div class="item" data-discount="70"><a href="https://store.steampowered.com/app/477160/Human_Fall_Flat/?snr=1_7_7_2300_150_1" target="_blank">Human Fall Flat</a><small>할인: 70%</small></div><div class="item" data-discount="0"><a href="https://store.steampowered.com/bundle/55766/RimWorld_Deluxe_Pack/?snr=1_7_7_2300_150_1" target="_blank">RimWorld Deluxe Pack</a><small>할인: 0%</small></div><div class="item" data-discount="80"><a href="https://store.steampowered.com/app/728880/Overcooked_2/?snr=1_7_7_2300_150_1" target="_blank">Overcooked! 2</a><small>할인: 80%</small></div><div class="item" data-discount="30"><a href="https://store.steampowered.com/app/1782120/ZERO_Sievert/?snr=1_7_7_2300_150_1" target="_blank">ZERO Sievert</a><small>할인: 30%</small></div><div class="item" data-discount="43"><a href="https://store.steampowered.com/bundle/51430/Victoria_3_Ultimate_Bundle/?snr=1_7_7_2300_150_1" target="_blank">Victoria 3: Ultimate Bundle</a><small>할인: 43%</small></div><div class="item" data-discount="50"><a href="https://store.steampowered.com/app/1384160/GUILTY_GEAR_STRIVE/?snr=1_7_7_2300_150_1" target="_blank">GUILTY GEAR -STRIVE-</a><small>할인: 50%</small></div><div class="item" data-discount="75"><a href="https://store.steampowered.com/app/306130/The_Elder_Scrolls_Online/?snr=1_7_7_2300_150_1" target="_blank">The Elder Scrolls® Online</a><small>할인: 75%</small></div><div class="item" data-discount="67"><a href="https://store.steampowered.com/app/534380/Dying_Light_2_Stay_Human_Reloaded_Edition/?snr=1_7_7_2300_150_1" target="_blank">Dying Light 2 Stay Human: Reloaded Edition</a><small>할인: 67%</small></div><div class="item" data-discount="54"><a href="https://store.steampowered.com/bundle/51987/Titan_Quest_Franchise_Bundle/?snr=1_7_7_2300_150_1" target="_blank">Titan Quest Franchise Bundle</a><small>할인: 54%</small></div><div class="item" data-discount="50"><a href="https://store.steampowered.com/app/1229240/Chained_Echoes/?snr=1_7_7_2300_150_1" target="_blank">Chained Echoes</a><small>할인: 50%</small></div><div class="item" data-discount="67"><a href="https://store.steampowered.com/app/2000950/Call_of_Duty_Modern_Warfare/?snr=1_7_7_2300_150_1" target="_blank">Call of Duty®: Modern Warfare®</a><small>할인: 67%</small></div><div class="item" data-discount="65"><a href="https://store.steampowered.com/bundle/41962/Cat_Quest_Trilogy/?snr=1_7_7_2300_150_1" target="_blank">Cat Quest Trilogy</a><small>할인: 65%</small></div><div class="item" data-discount="40"><a href="https://store.steampowered.com/app/1669000/Age_of_Wonders_4/?snr=1_7_7_2300_150_1" target="_blank">Age of Wonders 4</a><small>할인: 40%</small></div><div class="item" data-discount="25"><a href="https://store.steampowered.com/app/3017860/DOOM_The_Dark_Ages/?snr=1_7_7_2300_150_1" target="_blank">DOOM: The Dark Ages</a><small>할인: 25%</small></div><div class="item" data-discount="50"><a href="https://store.steampowered.com/app/1336490/Against_the_Storm/?snr=1_7_7_2300_150_1" target="_blank">Against the Storm</a><small>할인: 50%</small></div><div class="item" data-discount="65"><a href="https://store.steampowered.com/app/1113560/NieR_Replicant_ver122474487139/?snr=1_7_7_2300_150_1" target="_blank">NieR Replicant™ ver.1.22474487139...</a><small>할인: 65%</small></div><div class="item" data-discount="45"><a href="https://store.steampowered.com/app/2933620/Call_of_Duty_Black_Ops_6/?snr=1_7_7_2300_150_1" target="_blank">Call of Duty®: Black Ops 6</a><small>할인: 45%</small></div><div class="item" data-discount="15"><a href="https://store.steampowered.com/app/3672720/Prison_Escape_Simulator_Dig_Out/?snr=1_7_7_2300_150_1" target="_blank">Prison Escape Simulator: Dig Out</a><small>할인: 15%</small></div><div class="item" data-discount="10"><a href="https://store.steampowered.com/app/3606830/Life_in_The_Janitors_Room_with_A_JK_Girl/?snr=1_7_7_2300_150_1" target="_blank">Life in The Janitor's Room with A JK Girl</a><small>할인: 10%</small></div><div class="item" data-discount="48"><a href="https://store.steampowered.com/bundle/22460/Hearts_of_Iron_IV_Ultimate_Bundle/?snr=1_7_7_2300_150_1" target="_blank">Hearts of Iron IV: Ultimate Bundle</a><small>할인: 48%</small></div><div class="item" data-discount="75"><a href="https://store.steampowered.com/app/489830/The_Elder_Scrolls_V_Skyrim_Special_Edition/?snr=1_7_7_2300_150_1" target="_blank">The Elder Scrolls V: Skyrim Special Edition</a><small>할인: 75%</small></div><div class="item" data-discount="80"><a href="https://store.steampowered.com/app/1025960/BURIED_STARS/?snr=1_7_7_2300_150_1" target="_blank">BURIED STARS</a><small>할인: 80%</small></div><div class="item" data-discount="42"><a href="https://store.steampowered.com/bundle/21432/Sid_Meiers_Civilization_VI_Anthology/?snr=1_7_7_2300_150_1" target="_blank">Sid Meier’s Civilization® VI Anthology</a><small>할인: 42%</small></div><div class="item" data-discount="20"><a href="https://store.steampowered.com/app/3483740/Cast_n_Chill/?snr=1_7_7_2300_150_1" target="_blank">Cast n Chill</a><small>할인: 20%</small></div><div class="item" data-discount="80"><a href="https://store.steampowered.com/app/2878980/NBA_2K25/?snr=1_7_7_2300_150_1" target="_blank">NBA 2K25</a><small>할인: 80%</small></div>
+</div>
+
+<div id="epic" class="content">
+<div class="item" data-discount="0"><a href="https://www.epicgames.com/fortnite/ko/home" target="_blank">포트나이트</a><small>할인: 0%</small></div><div class="item" data-discount="50"><a href="https://www.epicgames.com/store/ko/p/gstar-collection" target="_blank">지스타 컬렉션</a><small>할인: 50%</small></div>
+</div>
+
+<div id="origin" class="content">
+<div class="item" data-discount="30"><a href="https://www.origin.com/kor/ko-kr/store/fifa/fifa-23" target="_blank">피파 23</a><small>할인: 30%</small></div><div class="item" data-discount="25"><a href="https://www.origin.com/kor/ko-kr/store/battlefield/battlefield-2042" target="_blank">배틀필드 2042</a><small>할인: 25%</small></div>
+</div>
+
+<div id="gog" class="content">
+<div class="item" data-discount="75"><a href="https://www.gog.com/game/witcher_3_wild_hunt" target="_blank">위쳐 3</a><small>할인: 75%</small></div><div class="item" data-discount="60"><a href="https://www.gog.com/game/cyberpunk_2077" target="_blank">사이버펑크 2077</a><small>할인: 60%</small></div>
+</div>
+
+<div id="itch" class="content">
+<div class="item" data-discount="0"><a href="https://example.itch.io/night-adventure" target="_blank">밤의 모험</a><small>할인: 0%</small></div><div class="item" data-discount="20"><a href="https://example.itch.io/pixel-runner" target="_blank">픽셀 러너</a><small>할인: 20%</small></div>
+</div>
+
+<!-- 모달 -->
+<div id="modal" onclick="closeModal(event)">
+  <div id="modal-content" onclick="event.stopPropagation()">
+    <h2 id="modal-title"></h2>
+    <p id="modal-discount"></p>
+    <a id="modal-link" href="#" target="_blank" style="color:#00ffea;">스토어로 이동</a>
+    <br><br>
+    <button id="modal-close-btn" onclick="closeModal()">닫기</button>
+  </div>
+</div>
+
+<script>
+function showContent(id, btn) {
+  let contents = document.querySelectorAll('.content');
+  contents.forEach(c => c.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+
+  let buttons = document.querySelectorAll('#buttons button.tab-btn');
+  buttons.forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+
+  document.getElementById('search-box').value = '';
+  document.getElementById('sort-order').value = 'desc';
+
+  filterItems();
+}
+
+function filterItems() {
+  const search = document.getElementById('search-box').value.toLowerCase();
+
+  const activeContent = document.querySelector('.content.active');
+  const items = [...activeContent.querySelectorAll('.item')];
+
+  items.forEach(item => {
+    const title = item.querySelector('a').textContent.toLowerCase();
+    if (title.includes(search)) {
+      item.style.display = "";
+    } else {
+      item.style.display = "none";
+    }
+  });
+
+  sortItems();
+}
+
+function sortItems() {
+  const activeContent = document.querySelector('.content.active');
+  let items = [...activeContent.querySelectorAll('.item')];
+  const sortOrder = document.getElementById('sort-order').value;
+
+  if (sortOrder === 'none') return;
+
+  items.sort((a, b) => {
+    const discA = parseInt(a.getAttribute('data-discount')) || 0;
+    const discB = parseInt(b.getAttribute('data-discount')) || 0;
+    return sortOrder === 'asc' ? discA - discB : discB - discA;
+  });
+
+  items.forEach(item => activeContent.appendChild(item));
+}
+
+function refreshPage() {
+  location.reload();
+}
+
+// 모달 함수
+function showModal(title, discount, link) {
+  const modal = document.getElementById('modal');
+  document.getElementById('modal-title').textContent = title;
+  document.getElementById('modal-discount').textContent = "할인: " + discount + "%";
+  const linkEl = document.getElementById('modal-link');
+  linkEl.href = link;
+  modal.style.display = 'flex';
+}
+
+function closeModal(event) {
+  if(event) event.stopPropagation();
+  document.getElementById('modal').style.display = 'none';
+}
+
+// 아이템 클릭 시 모달 열기 이벤트 등록
+function addModalListeners() {
+  document.querySelectorAll('.item').forEach(item => {
+    item.addEventListener('click', e => {
+      e.preventDefault();
+      const title = item.querySelector('a').textContent;
+      const discount = item.getAttribute('data-discount') || "0";
+      const link = item.querySelector('a').href;
+      showModal(title, discount, link);
+    });
+  });
+}
+
+// 페이지 로드 후 모달 리스너 등록
+window.onload = () => {
+  addModalListeners();
+};
+</script>
+
+</body>
+</html>
